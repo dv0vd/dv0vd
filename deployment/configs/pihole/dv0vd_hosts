@@ -1,7 +1,7 @@
 # Title: Dv0vD blocked hosts
 #
-# Date: 29 Sep 2026
-# Number of unique domains: 175
+# Date: 02 Dec 2026
+# Number of unique domains: 174
 #
 # Fetch the latest version of this file: https://dv0vd.dev/pihole/dv0vd_hosts
 #
@@ -119,7 +119,6 @@
 0.0.0.0 r.mradx.net
 0.0.0.0 r.utraff.com
 0.0.0.0 rap.skcrtxr.com
-0.0.0.0 rebus.rustore.ru
 0.0.0.0 redirect-frontend.weborama-tech.ru	
 0.0.0.0 repodownload.mediatek.com
 0.0.0.0 rpc.skcrtxr.com
