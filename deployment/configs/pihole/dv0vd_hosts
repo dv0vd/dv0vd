@@ -1,6 +1,6 @@
 # Title: Dv0vD blocked hosts
 #
-# Date: 02 Dec 2026
+# Date: 04 Dec 2026
 # Number of unique domains: 174
 #
 # Fetch the latest version of this file: https://dv0vd.dev/pihole/dv0vd_hosts
@@ -19,6 +19,7 @@
 0.0.0.0 ad.twinrdengine.com
 0.0.0.0 adfstat.yandex.ru
 0.0.0.0 ads.adfox.ru
+0.0.0.0 ads-m.rustore.ru
 0.0.0.0 adx.tradplusad.com
 0.0.0.0 adx.videonow.ru
 0.0.0.0 alog.umeng.com
@@ -125,7 +126,6 @@
 0.0.0.0 ru.app.chat.global.xiaomi.net
 0.0.0.0 ru.global.market.xiaomi.com
 0.0.0.0 ru.hlth.io.mi.com
-0.0.0.0 ru.id.facct.ru
 0.0.0.0 ru.resolver.msg.global.xiaomi.net
 0.0.0.0 ru-idm.api.io.mi.com
 0.0.0.0 rum.dzen.ru
