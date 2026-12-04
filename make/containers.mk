@@ -4,7 +4,6 @@ start-containers:
 	- echo "nameserver 1.1.1.1" >> /etc/resolv.conf
 	- echo "options timeout:1 attempts:1" >> /etc/resolv.conf
 	- chattr +i /etc/resolv.conf
-	- $(MAKE) start-pihole
 	- $(MAKE) start-email
 	- $(MAKE) start-open-webui
 	- $(MAKE) start-db
