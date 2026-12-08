@@ -98,7 +98,6 @@ configure_podman_gateway() {
   make -C /root/dv0vd podman-pull-images-gateway
   make -C /root/dv0vd podman-load-images-gateway
   make -C /root/dv0vd podman-create-network-gateway
-  make -C /root/dv0vd podman-create-whitelist-bypass-network
   systemctl set-property podman-group.slice MemoryMax=$PODMAN_MEMORY_LIMIT CPUQuota=$PODMAN_CPUS
   systemctl stop systemd-resolved || true # required for Pi-hole 
   systemctl disable systemd-resolved || true # required for Pi-hole
