@@ -241,6 +241,5 @@ configure_email() {
   log "Configuring Email server..."
   make -C /root/dv0vd email-init
   make -C /root/dv0vd email-create-user username=postmaster
-  make -C /root/dv0vd email-create-user username=catch-all
   log "Email server successfully configured"
 }

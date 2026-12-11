@@ -18,12 +18,14 @@ start-containers:
 start-containers-proxy:
 	- if [ "${PUBLIC_IP}" = "${PROXY_RU_IP}" ]; then \
 		$(MAKE) configure-dns-ru; \
+		$(MAKE) start-pihole-ru; \
+		$(MAKE) start-xray-vless-reality-ru; \
 	else \
 		$(MAKE) configure-dns-gateway; \
+		$(MAKE) start-pihole; \
+		$(MAKE) start-xray-vless-reality; \
 	fi
-	- $(MAKE) start-pihole
-	- $(MAKE) start-xray-vless-reality
-	- $(MAKE) start-doh-server
+# 	- $(MAKE) start-doh-server
 	- $(MAKE) start-nginx-proxy
 
 start-containers-gateway:
