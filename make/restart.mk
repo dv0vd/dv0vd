@@ -32,6 +32,8 @@ restart-pihole-main: stop-pihole start-pihole-main
 
 restart-pihole-ru: stop-pihole start-pihole-ru
 
+restart-pihole-gateway: stop-pihole start-pihole-gateway
+
 restart-doh-server: stop-doh-server start-doh-server
 
 restart-doh-server-gateway: stop-doh-server start-doh-server-gateway
