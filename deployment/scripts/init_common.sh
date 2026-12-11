@@ -231,12 +231,9 @@ set_timezone() {
   log "Timezone successfully set"
 }
 
-# /etc/resolv.conf has limit for 3 nameservers
 configure_dns() {
   log "Configuring DNS..."
-  rm -f /etc/resolv.conf
-  echo "nameserver ${PROXY_GATEWAY_IP}" > /etc/resolv.conf
-  echo "nameserver 1.1.1.1" >> /etc/resolv.conf
+  make -C /root/dv0vd configure-dns
   log "DNS successfully configured"
 }
 
