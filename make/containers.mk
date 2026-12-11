@@ -1,9 +1,5 @@
 start-containers:
-	- chattr -i /etc/resolv.conf
-	- echo "nameserver ${PROXY_GATEWAY_IP}" > /etc/resolv.conf
-	- echo "nameserver 1.1.1.1" >> /etc/resolv.conf
-	- echo "options timeout:1 attempts:1" >> /etc/resolv.conf
-	- chattr +i /etc/resolv.conf
+	- $(MAKE) configure-dns
 	- $(MAKE) start-email
 	- $(MAKE) start-open-webui
 	- $(MAKE) start-db
@@ -20,29 +16,18 @@ start-containers:
 	- $(MAKE) start-nginx
 
 start-containers-proxy:
-	- chattr -i /etc/resolv.conf
 	- if [ "${PUBLIC_IP}" = "${PROXY_RU_IP}" ]; then \
-		echo "nameserver ${PROXY_RU_IP}" > /etc/resolv.conf; \
-		echo "nameserver ${PROXY_GATEWAY_IP}" >> /etc/resolv.conf; \
-		echo "nameserver 77.88.8.8" >> /etc/resolv.conf; \
+		$(MAKE) configure-dns-ru; \
 	else \
-		echo "nameserver ${PUBLIC_IP}" > /etc/resolv.conf; \
-		echo "nameserver 1.1.1.1" >> /etc/resolv.conf; \
+		$(MAKE) configure-dns-gateway; \
 	fi
-	- echo "options timeout:1 attempts:1" >> /etc/resolv.conf
-	- chattr +i /etc/resolv.conf
 	- $(MAKE) start-pihole
 	- $(MAKE) start-xray-vless-reality
 	- $(MAKE) start-doh-server
 	- $(MAKE) start-nginx-proxy
 
 start-containers-gateway:
-	- chattr -i /etc/resolv.conf
-	- echo "nameserver ${PROXY_GATEWAY_IP}" > /etc/resolv.conf
-	- echo "nameserver ${PROXY_RU_IP}" >> /etc/resolv.conf
-	- echo "nameserver 77.88.8.8" >> /etc/resolv.conf
-	- echo "options timeout:1 attempts:1" >> /etc/resolv.conf
-	- chattr +i /etc/resolv.conf
+	- $(MAKE) configure-dns-gateway
 	- $(MAKE) start-pihole
 	- $(MAKE) start-doh-server-gateway
 	- $(MAKE) start-whitelist-bypass
