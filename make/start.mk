@@ -78,6 +78,24 @@ start-xray-vless-reality:
 		--cgroup-parent=/podman-group.slice \
 		docker.io/teddysun/xray:26.6.27
 
+start-xray-vless-reality-ru:
+	- bash ./deployment/scripts/render_xray_vless_reality.sh
+	- podman run \
+		-d \
+		--name xray-vless-reality \
+		--network podman_network \
+		--dns 10.0.3.1 \
+		--dns ${PROXY_GATEWAY_IP} \
+		--dns 77.88.8.8 \
+		-p 127.0.0.1:${XRAY_VLESS_REALITY_PORT}:443 \
+		-v ./deployment/configs/xray-vless-reality/xray.json:/etc/xray/config.json:ro \
+		-v ./deployment/data/letsencrypt/data:/app/letsencrypt/certificates:ro \
+		--restart unless-stopped \
+		--memory=${XRAY_VLESS_REALITY_MEMORY} \
+		--cpus=${XRAY_VLESS_REALITY_CPUS} \
+		--cgroup-parent=/podman-group.slice \
+		docker.io/teddysun/xray:26.6.27
+
 start-xray-vless-reality-gateway:
 	- bash -c "set -a; . .env; set +a; envsubst < ./deployment/configs/xray-vless-reality/gateway_env.json | sed -E 's/\"port\": \"([0-9]+)\"/\"port\": \1/' > ./deployment/configs/xray-vless-reality/gateway.json"
 	- podman run \
@@ -223,6 +241,32 @@ start-pihole:
 		-d \
 		--name pihole \
 		--network podman_network \
+		--dns 10.0.3.1 \
+		--dns ${PROXY_GATEWAY_IP} \
+		-p 10.0.3.1:53:53/tcp \
+		-p 10.0.3.1:53:53/udp \
+		-p 127.0.0.1:53:53/tcp \
+		-p 127.0.0.1:53:53/udp \
+		-p 127.0.0.1:8080:80 \
+		-e TZ=UTC \
+		-e FTLCONF_webserver_api_password=${PIHOLE_ADMIN_PASSWORD} \
+		-v ./deployment/data/pihole/data:/etc/pihole \
+		--restart unless-stopped \
+		--memory=${PIHOLE_MEMORY} \
+		--cpus=${PIHOLE_CPUS} \
+		--shm-size=${PIHOLE_SHM_SIZE} \
+		--cgroup-parent=/podman-group.slice \
+		docker.io/pihole/pihole:2025.08.0
+
+start-pihole-ru:
+	- rm deployment/data/pihole/data/pihole-FTL.db*
+	- podman run \
+		-d \
+		--name pihole \
+		--network podman_network \
+		--dns 10.0.3.1 \
+		--dns ${PROXY_GATEWAY_IP} \
+		--dns 77.88.8.8 \
 		-p 10.0.3.1:53:53/tcp \
 		-p 10.0.3.1:53:53/udp \
 		-p 127.0.0.1:53:53/tcp \
