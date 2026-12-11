@@ -23,7 +23,7 @@ start-containers-proxy:
 	fi
 	- $(MAKE) start-pihole
 	- $(MAKE) start-xray-vless-reality
-	- $(MAKE) start-doh-server
+# 	- $(MAKE) start-doh-server
 	- $(MAKE) start-nginx-proxy
 
 start-containers-gateway:

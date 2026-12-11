@@ -223,8 +223,10 @@ start-pihole:
 		-d \
 		--name pihole \
 		--network podman_network \
-		-p 53:53/tcp \
-		-p 53:53/udp \
+		-p 10.0.3.1:53:53/tcp \
+		-p 10.0.3.1:53:53/udp \
+		-p 127.0.0.1:53:53/tcp \
+		-p 127.0.0.1:53:53/udp \
 		-p 127.0.0.1:8080:80 \
 		-e TZ=UTC \
 		-e FTLCONF_webserver_api_password=${PIHOLE_ADMIN_PASSWORD} \
@@ -259,7 +261,7 @@ start-doh-server:
 		--name doh-server \
 		--network podman_network \
 		-p 127.0.0.1:8053:8053 \
-		-e UPSTREAM_DNS_SERVER="udp:${PUBLIC_IP}:53,udp:1.1.1.1:53,udp:8.8.8.8:53" \
+		-e UPSTREAM_DNS_SERVER="udp:10.0.3.1:53,udp:1.1.1.1:53,udp:8.8.8.8:53" \
 		-e DOH_HTTP_PREFIX="/dns-query" \
 		-e DEBUG="1" \
 		-e DOH_SERVER_VERBOSE="true" \
