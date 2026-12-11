@@ -89,18 +89,17 @@ iptables -A FORWARD -i podman-main -j ACCEPT
 iptables -A FORWARD -o podman-main -j ACCEPT
 ip6tables -A FORWARD -i podman-main -j ACCEPT
 ip6tables -A FORWARD -o podman-main -j ACCEPT
+# allow podman dns
+iptables -A INPUT -i podman-main -p udp --dport 53 -j ACCEPT
+iptables -A INPUT -i podman-main -p tcp --dport 53 -j ACCEPT
+ip6tables -A INPUT -i podman-main -p udp --dport 53 -j ACCEPT
+ip6tables -A INPUT -i podman-main -p tcp --dport 53 -j ACCEPT
 
 # allow icmp
 iptables -A INPUT -p icmp --icmp-type 8 -m limit --limit 10/s -j ACCEPT # echo request with limit for the whole server
 iptables -A OUTPUT -p icmp --icmp-type 0 -m limit --limit 10/s -j ACCEPT # echo reply with limit for the whole server
 ip6tables -A INPUT -p ipv6-icmp --icmpv6-type 128 -m limit --limit 10/s -j ACCEPT # echo request with limit for the whole server
 ip6tables -A OUTPUT -p ipv6-icmp --icmpv6-type 129 -m limit --limit 10/s -j ACCEPT # echo reply with limit for the whole server
-
-# allow DNS
-iptables -A INPUT -p udp --dport 53 -j ACCEPT
-iptables -A INPUT -p tcp --dport 53 -j ACCEPT
-ip6tables -A INPUT -p udp --dport 53 -j ACCEPT
-ip6tables -A INPUT -p tcp --dport 53 -j ACCEPT
 
 # allow SSH
 iptables -A INPUT -p tcp --dport $SSH_PORT -j ACCEPT
