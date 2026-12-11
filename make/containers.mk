@@ -21,7 +21,7 @@ start-containers-proxy:
 		$(MAKE) start-pihole-ru; \
 		$(MAKE) start-xray-vless-reality-ru; \
 	else \
-		$(MAKE) configure-dns-gateway; \
+		$(MAKE) configure-dns; \
 		$(MAKE) start-pihole; \
 		$(MAKE) start-xray-vless-reality; \
 	fi
