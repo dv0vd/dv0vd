@@ -69,6 +69,27 @@ start-xray-vless-reality:
 		-d \
 		--name xray-vless-reality \
 		--network podman_network \
+		--dns 10.0.3.1 \
+		--dns ${PROXY_GATEWAY_IP} \
+		--dns 1.1.1.1 \
+		-p 127.0.0.1:${XRAY_VLESS_REALITY_PORT}:443 \
+		-v ./deployment/configs/xray-vless-reality/xray.json:/etc/xray/config.json:ro \
+		-v ./deployment/data/letsencrypt/data:/app/letsencrypt/certificates:ro \
+		--restart unless-stopped \
+		--memory=${XRAY_VLESS_REALITY_MEMORY} \
+		--cpus=${XRAY_VLESS_REALITY_CPUS} \
+		--cgroup-parent=/podman-group.slice \
+		docker.io/teddysun/xray:26.6.27
+
+start-xray-vless-reality-ru:
+	- bash ./deployment/scripts/render_xray_vless_reality.sh
+	- podman run \
+		-d \
+		--name xray-vless-reality \
+		--network podman_network \
+		--dns 10.0.3.1 \
+		--dns ${PROXY_GATEWAY_IP} \
+		--dns 77.88.8.8 \
 		-p 127.0.0.1:${XRAY_VLESS_REALITY_PORT}:443 \
 		-v ./deployment/configs/xray-vless-reality/xray.json:/etc/xray/config.json:ro \
 		-v ./deployment/data/letsencrypt/data:/app/letsencrypt/certificates:ro \
@@ -219,6 +240,7 @@ start-nginx-local:
 
 start-pihole:
 	- rm deployment/data/pihole/data/pihole-FTL.db*
+	- sysctl -w net.ipv4.ip_nonlocal_bind=1
 	- podman run \
 		-d \
 		--name pihole \
@@ -267,6 +289,7 @@ start-pihole-ru:
 
 start-pihole-main:
 	- rm deployment/data/pihole/data/pihole-FTL.db*
+	- sysctl -w net.ipv4.ip_nonlocal_bind=1
 	- podman run \
 		-d \
 		--name pihole \
@@ -288,7 +311,7 @@ start-doh-server:
 		--name doh-server \
 		--network podman_network \
 		-p 127.0.0.1:8053:8053 \
-		-e UPSTREAM_DNS_SERVER="udp:${PUBLIC_IP}:53,udp:1.1.1.1:53,udp:8.8.8.8:53" \
+		-e UPSTREAM_DNS_SERVER="udp:10.0.3.1:53,udp:1.1.1.1:53,udp:8.8.8.8:53" \
 		-e DOH_HTTP_PREFIX="/dns-query" \
 		-e DEBUG="1" \
 		-e DOH_SERVER_VERBOSE="true" \

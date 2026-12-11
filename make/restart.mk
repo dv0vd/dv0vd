@@ -22,11 +22,15 @@ restart-xray-vless-reality: stop-xray-vless-reality start-xray-vless-reality
 
 restart-xray-vless-reality-gateway: stop-xray-vless-reality-gateway start-xray-vless-reality-gateway
 
+restart-xray-vless-reality-ru: stop-xray-vless-reality start-xray-vless-reality-ru
+
 restart-xray-vless-reality-whitelist-bypass: stop-xray-vless-reality-whitelist-bypass start-xray-vless-reality-whitelist-bypass
 
 restart-pihole: stop-pihole start-pihole
 
 restart-pihole-main: stop-pihole start-pihole-main
+
+restart-pihole-ru: stop-pihole start-pihole-ru
 
 restart-doh-server: stop-doh-server start-doh-server
 
