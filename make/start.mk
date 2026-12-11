@@ -278,8 +278,6 @@ start-pihole-ru:
 		--dns 10.0.3.1 \
 		--dns ${PROXY_GATEWAY_IP} \
 		--dns 77.88.8.8 \
-		-p 10.0.3.1:53:53/tcp \
-		-p 10.0.3.1:53:53/udp \
 		-p 53:53/tcp \
 		-p 53:53/udp \
 		-p 127.0.0.1:8080:80 \
