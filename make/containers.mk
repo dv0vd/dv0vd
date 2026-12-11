@@ -28,7 +28,7 @@ start-containers-proxy:
 
 start-containers-gateway:
 	- $(MAKE) configure-dns-gateway
-	- $(MAKE) start-pihole-gateway
+	- $(MAKE) start-pihole
 	- $(MAKE) start-doh-server-gateway
 	- $(MAKE) start-whitelist-bypass
 # 	- $(MAKE) start-xray-vless-reality-gateway

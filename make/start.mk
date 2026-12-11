@@ -99,9 +99,6 @@ start-xray-vless-reality-whitelist-bypass:
 		-d \
 		--name xray-vless-reality-whitelist-bypass \
 		--network whitelist_bypass_network \
-		--dns 10.0.3.1 \
-		--dns ${PROXY_RU_IP} \
-		--dns 77.88.8.8 \
 		--ip 10.0.1.3 \
 		-v ./deployment/configs/xray-vless-reality/whitelist_bypass.json:/etc/xray/config.json:ro \
 		--restart unless-stopped \
@@ -109,7 +106,6 @@ start-xray-vless-reality-whitelist-bypass:
 		--cpus=${XRAY_VLESS_REALITY_CPUS} \
 		--cgroup-parent=/podman-group.slice \
 		docker.io/teddysun/xray:26.6.27
-	- podman network connect podman_network xray-vless-reality-whitelist-bypass
 
 start-nginx:
 	- bash -c "set -a; . .env; set +a; envsubst '\$$BASE_URL \$$NTFY_URL \$$LIVEKIT_URL \$$MTPROTO_URL \$$OPEN_WEBUI_URL' < ./deployment/configs/nginx/main_env.conf > ./deployment/configs/nginx/nginx.conf"
@@ -269,29 +265,6 @@ start-pihole-ru:
 		--cgroup-parent=/podman-group.slice \
 		docker.io/pihole/pihole:2025.08.0
 
-start-pihole-gateway:
-	- rm deployment/data/pihole/data/pihole-FTL.db*
-	- sysctl -w net.ipv4.ip_nonlocal_bind=1
-	- podman run \
-		-d \
-		--name pihole \
-		--network podman_network \
-		--dns 10.0.3.1 \
-		--dns ${PROXY_RU_IP} \
-		--dns 77.88.8.8 \
-		-p 53:53/tcp \
-		-p 53:53/udp \
-		-p 127.0.0.1:8080:80 \
-		-e TZ=UTC \
-		-e FTLCONF_webserver_api_password=${PIHOLE_ADMIN_PASSWORD} \
-		-v ./deployment/data/pihole/data:/etc/pihole \
-		--restart unless-stopped \
-		--memory=${PIHOLE_MEMORY} \
-		--cpus=${PIHOLE_CPUS} \
-		--shm-size=${PIHOLE_SHM_SIZE} \
-		--cgroup-parent=/podman-group.slice \
-		docker.io/pihole/pihole:2025.08.0
-
 start-pihole-main:
 	- rm deployment/data/pihole/data/pihole-FTL.db*
 	- podman run \
@@ -332,11 +305,8 @@ start-doh-server-gateway:
 		-d \
 		--name doh-server \
 		--network podman_network \
-		--dns 10.0.3.1 \
-		--dns ${PROXY_RU_IP} \
-		--dns 77.88.8.8 \
 		-p 127.0.0.1:8053:8053 \
-		-e UPSTREAM_DNS_SERVER="udp:10.0.3.1:53,udp:${PROXY_RU_IP}:53,udp:77.88.8.8:53" \
+		-e UPSTREAM_DNS_SERVER="udp:${PROXY_GATEWAY_IP}:53,udp:${PROXY_RU_IP}:53,udp:77.88.8.8:53" \
 		-e DOH_HTTP_PREFIX="/dns-query" \
 		-e DEBUG="1" \
 		-e DOH_SERVER_VERBOSE="true" \
@@ -652,15 +622,11 @@ start-whitelist-bypass:
 		-v ./deployment/configs/whitelist-bypass:/app \
 		--network whitelist_bypass_network \
 		--ip 10.0.1.2 \
-		--dns 10.0.3.1 \
-		--dns ${PROXY_RU_IP} \
-		--dns 77.88.8.8 \
 		--restart unless-stopped \
 		--memory=${WHITELIST_BYPASS_MEMORY} \
 		--cpus=${WHITELIST_BYPASS_CPUS} \
 		--cgroup-parent=/podman-group.slice \
-		ghcr.io/kulikov0/whitelist-bypass-bot:v0.5.3
-	- podman network connect podman_network whitelist-bypass
+		ghcr.io/kulikov0/whitelist-bypass-bot:v0.5.2
 
 start-sip:
 	- bash -c "set -a; . .env; set +a; envsubst < ./deployment/configs/sip/pjsip.d/transport_env.conf > ./deployment/configs/sip/pjsip.d/transport.conf"
