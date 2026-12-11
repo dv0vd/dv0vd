@@ -267,6 +267,7 @@ start-pihole:
 		--cgroup-parent=/podman-group.slice \
 		docker.io/pihole/pihole:2025.08.0
 
+# global 53, because gateway use this dns
 start-pihole-ru:
 	- rm deployment/data/pihole/data/pihole-FTL.db*
 	- sysctl -w net.ipv4.ip_nonlocal_bind=1
@@ -277,10 +278,8 @@ start-pihole-ru:
 		--dns 10.0.3.1 \
 		--dns ${PROXY_GATEWAY_IP} \
 		--dns 77.88.8.8 \
-		-p 10.0.3.1:53:53/tcp \
-		-p 10.0.3.1:53:53/udp \
-		-p 127.0.0.1:53:53/tcp \
-		-p 127.0.0.1:53:53/udp \
+		-p 53:53/tcp \
+		-p 53:53/udp \
 		-p 127.0.0.1:8080:80 \
 		-e TZ=UTC \
 		-e FTLCONF_webserver_api_password=${PIHOLE_ADMIN_PASSWORD} \
