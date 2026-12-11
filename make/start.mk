@@ -237,6 +237,7 @@ start-nginx-local:
 
 start-pihole:
 	- rm deployment/data/pihole/data/pihole-FTL.db*
+	- sysctl -w net.ipv4.ip_nonlocal_bind=1
 	- podman run \
 		-d \
 		--name pihole \
@@ -260,6 +261,7 @@ start-pihole:
 
 start-pihole-ru:
 	- rm deployment/data/pihole/data/pihole-FTL.db*
+	- sysctl -w net.ipv4.ip_nonlocal_bind=1
 	- podman run \
 		-d \
 		--name pihole \
@@ -284,6 +286,7 @@ start-pihole-ru:
 
 start-pihole-main:
 	- rm deployment/data/pihole/data/pihole-FTL.db*
+	- sysctl -w net.ipv4.ip_nonlocal_bind=1
 	- podman run \
 		-d \
 		--name pihole \
