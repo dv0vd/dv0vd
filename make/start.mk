@@ -69,6 +69,27 @@ start-xray-vless-reality:
 		-d \
 		--name xray-vless-reality \
 		--network podman_network \
+		--dns 10.0.3.1 \
+		--dns ${PROXY_GATEWAY_IP} \
+		--dns 1.1.1.1 \
+		-p 127.0.0.1:${XRAY_VLESS_REALITY_PORT}:443 \
+		-v ./deployment/configs/xray-vless-reality/xray.json:/etc/xray/config.json:ro \
+		-v ./deployment/data/letsencrypt/data:/app/letsencrypt/certificates:ro \
+		--restart unless-stopped \
+		--memory=${XRAY_VLESS_REALITY_MEMORY} \
+		--cpus=${XRAY_VLESS_REALITY_CPUS} \
+		--cgroup-parent=/podman-group.slice \
+		docker.io/teddysun/xray:26.6.27
+
+start-xray-vless-reality-ru:
+	- bash ./deployment/scripts/render_xray_vless_reality.sh
+	- podman run \
+		-d \
+		--name xray-vless-reality \
+		--network podman_network \
+		--dns 10.0.3.1 \
+		--dns ${PROXY_GATEWAY_IP} \
+		--dns 77.88.8.8 \
 		-p 127.0.0.1:${XRAY_VLESS_REALITY_PORT}:443 \
 		-v ./deployment/configs/xray-vless-reality/xray.json:/etc/xray/config.json:ro \
 		-v ./deployment/data/letsencrypt/data:/app/letsencrypt/certificates:ro \
@@ -223,6 +244,7 @@ start-nginx-local:
 
 start-pihole:
 	- rm deployment/data/pihole/data/pihole-FTL.db*
+	- sysctl -w net.ipv4.ip_nonlocal_bind=1
 	- podman run \
 		-d \
 		--name pihole \
@@ -294,11 +316,20 @@ start-pihole-gateway:
 
 start-pihole-main:
 	- rm deployment/data/pihole/data/pihole-FTL.db*
+	- sysctl -w net.ipv4.ip_nonlocal_bind=1
 	- podman run \
 		-d \
 		--name pihole \
 		--network pihole_network \
 		--ip 10.0.2.3 \
+		--dns 10.0.2.1 \
+		--dns ${PROXY_GATEWAY_IP} \
+		--dns 1.1.1.1 \
+		-p 10.0.2.1:53:53/tcp \
+		-p 10.0.2.1:53:53/udp \
+		-p 127.0.0.1:53:53/tcp \
+		-p 127.0.0.1:53:53/udp \
+		-p 127.0.0.1:8080:80 \
 		-e TZ=UTC \
 		-e FTLCONF_webserver_api_password=${PIHOLE_ADMIN_PASSWORD} \
 		-v ./deployment/data/pihole/data:/etc/pihole \
@@ -315,7 +346,7 @@ start-doh-server:
 		--name doh-server \
 		--network podman_network \
 		-p 127.0.0.1:8053:8053 \
-		-e UPSTREAM_DNS_SERVER="udp:${PUBLIC_IP}:53,udp:1.1.1.1:53,udp:8.8.8.8:53" \
+		-e UPSTREAM_DNS_SERVER="udp:10.0.3.1:53,udp:1.1.1.1:53,udp:8.8.8.8:53" \
 		-e DOH_HTTP_PREFIX="/dns-query" \
 		-e DEBUG="1" \
 		-e DOH_SERVER_VERBOSE="true" \
@@ -458,18 +489,22 @@ start-synapse:
 	chmod 666 ./deployment/configs/synapse/homeserver.yaml
 	chmod 777 ./deployment/data/synapse/logs
 	- podman run \
-	-d \
-	--name synapse \
-	-v ./deployment/data/synapse/logs:/var/log/synapse \
-	-v ./deployment/data/synapse/data:/data \
-	-v ./deployment/configs/synapse:/config \
-	-e SYNAPSE_CONFIG_DIR=/config \
-	--network podman_network \
-	--restart unless-stopped \
-	--memory=${SYNAPSE_APP_MEMORY} \
-	--cpus=${SYNAPSE_APP_CPUS} \
-	--cgroup-parent=/podman-group.slice \
-	docker.io/matrixdotorg/synapse:v1.135.0
+		-d \
+		--name synapse \
+		-v ./deployment/data/synapse/logs:/var/log/synapse \
+		-v ./deployment/data/synapse/data:/data \
+		-v ./deployment/configs/synapse:/config \
+		-e SYNAPSE_CONFIG_DIR=/config \
+		--network podman_network \
+		--dns 10.0.2.1 \
+		--dns ${PROXY_GATEWAY_IP} \
+		--dns 1.1.1.1 \
+		--restart unless-stopped \
+		--memory=${SYNAPSE_APP_MEMORY} \
+		--cpus=${SYNAPSE_APP_CPUS} \
+		--cgroup-parent=/podman-group.slice \
+		docker.io/matrixdotorg/synapse:v1.135.0
+	- podman network connect pihole_network synapse
 
 start-coturn:
 	- bash -c "set -a; . .env; set +a; envsubst < ./deployment/configs/coturn/turnserver_env.conf > ./deployment/configs/coturn/turnserver.conf"
@@ -549,11 +584,15 @@ start-matrix-rtc:
 		-e LIVEKIT_SECRET=${LIVEKIT_API_SECRET} \
 		-e LIVEKIT_FULL_ACCESS_HOMESERVERS=${BASE_URL} \
 		--network podman_network \
+		--dns 10.0.2.1 \
+		--dns ${PROXY_GATEWAY_IP} \
+		--dns 1.1.1.1 \
 		--restart unless-stopped \
 		--memory=${MATRIX_RTC_MEMORY} \
 		--cpus=${MATRIX_RTC_CPUS} \
 		--cgroup-parent=/podman-group.slice \
 		ghcr.io/element-hq/lk-jwt-service:0.4.1
+	- podman network connect pihole_network matrix-rtc
 
 start-email:
 	- bash -c "set -a; . .env; set +a; envsubst < ./deployment/configs/email/dovecot_env.cf > ./deployment/data/email/configs/dovecot.cf"
@@ -562,6 +601,9 @@ start-email:
 		-d \
 		--name email \
 		--network podman_network \
+		--dns 10.0.2.1 \
+		--dns ${PROXY_GATEWAY_IP} \
+		--dns 1.1.1.1 \
 		-e OVERRIDE_HOSTNAME=mail.${BASE_URL} \
 		-e TZ=UTC \
 		-e ENABLE_AMAVIS=0 \
@@ -597,6 +639,7 @@ start-email:
 		--cpus=${EMAIL_CPUS} \
 		--cgroup-parent=/podman-group.slice \
 		ghcr.io/docker-mailserver/docker-mailserver:15.1.0
+	- podman network connect pihole_network email
 
 start-rustdesk:
 	- podman run \
@@ -707,9 +750,9 @@ start-open-webui:
 		-v ./deployment/data/open-webui:/app/backend/data \
 		--network pihole_network \
 		--ip 10.0.2.2 \
-		--dns 10.0.2.3 \
+		--dns 10.0.2.1 \
+		--dns ${PROXY_GATEWAY_IP} \
 		--dns 1.1.1.1 \
-		--dns 8.8.8.8 \
 		--restart unless-stopped \
 		--memory=${OPEN_WEBUI_MEMORY} \
 		--cpus=${OPEN_WEBUI_CPUS} \
