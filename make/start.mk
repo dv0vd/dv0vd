@@ -69,6 +69,9 @@ start-xray-vless-reality:
 		-d \
 		--name xray-vless-reality \
 		--network podman_network \
+		--dns 10.0.3.1 \
+		--dns ${PROXY_GATEWAY_IP} \
+		--dns 1.1.1.1 \
 		-p 127.0.0.1:${XRAY_VLESS_REALITY_PORT}:443 \
 		-v ./deployment/configs/xray-vless-reality/xray.json:/etc/xray/config.json:ro \
 		-v ./deployment/data/letsencrypt/data:/app/letsencrypt/certificates:ro \
@@ -244,6 +247,7 @@ start-pihole:
 		--network podman_network \
 		--dns 10.0.3.1 \
 		--dns ${PROXY_GATEWAY_IP} \
+		--dns 1.1.1.1 \
 		-p 10.0.3.1:53:53/tcp \
 		-p 10.0.3.1:53:53/udp \
 		-p 127.0.0.1:53:53/tcp \
