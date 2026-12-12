@@ -314,6 +314,7 @@ start-pihole-gateway:
 		--cgroup-parent=/podman-group.slice \
 		docker.io/pihole/pihole:2025.08.0
 
+# static ip, because pihole_network has no dns and nginx can't resolve container names
 start-pihole-main:
 	- rm deployment/data/pihole/data/pihole-FTL.db*
 	- sysctl -w net.ipv4.ip_nonlocal_bind=1
@@ -321,6 +322,7 @@ start-pihole-main:
 		-d \
 		--name pihole \
 		--network pihole_network \
+		--ip 10.0.2.254 \
 		--dns 10.0.2.1 \
 		--dns ${PROXY_GATEWAY_IP} \
 		--dns 1.1.1.1 \
