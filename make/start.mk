@@ -748,8 +748,7 @@ start-open-webui:
 		--name open-webui \
 		-e AIOHTTP_CLIENT_TIMEOUT=600 \
 		-v ./deployment/data/open-webui:/app/backend/data \
-		--network pihole_network \
-		--ip 10.0.2.2 \
+		--network podman_network \
 		--dns 10.0.2.1 \
 		--dns ${PROXY_GATEWAY_IP} \
 		--dns 1.1.1.1 \
@@ -758,3 +757,4 @@ start-open-webui:
 		--cpus=${OPEN_WEBUI_CPUS} \
 		--cgroup-parent=/podman-group.slice \
 		ghcr.io/open-webui/open-webui:v0.13.3-slim
+	- podman network connect pihole_network open-webui
