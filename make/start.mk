@@ -157,7 +157,7 @@ start-nginx:
 		--cpus=${NGINX_CPUS} \
 		--cgroup-parent=/podman-group.slice \
 		docker.io/nginx:1.27.3
-	- podman network connect pihole_network nginx
+	- podman network connect --ip 10.0.2.3 pihole_network nginx
 
 start-nginx-proxy:
 	- bash ./deployment/scripts/render_nginx_proxy.sh
@@ -321,7 +321,7 @@ start-pihole-main:
 		-d \
 		--name pihole \
 		--network pihole_network \
-		--ip 10.0.2.3 \
+		--ip 10.0.2.2 \
 		--dns 10.0.2.1 \
 		--dns ${PROXY_GATEWAY_IP} \
 		--dns 1.1.1.1 \
@@ -504,7 +504,7 @@ start-synapse:
 		--cpus=${SYNAPSE_APP_CPUS} \
 		--cgroup-parent=/podman-group.slice \
 		docker.io/matrixdotorg/synapse:v1.135.0
-	- podman network connect pihole_network synapse
+	- podman network connect --ip 10.0.2.4 pihole_network synapse
 
 start-coturn:
 	- bash -c "set -a; . .env; set +a; envsubst < ./deployment/configs/coturn/turnserver_env.conf > ./deployment/configs/coturn/turnserver.conf"
@@ -592,7 +592,7 @@ start-matrix-rtc:
 		--cpus=${MATRIX_RTC_CPUS} \
 		--cgroup-parent=/podman-group.slice \
 		ghcr.io/element-hq/lk-jwt-service:0.4.1
-	- podman network connect pihole_network matrix-rtc
+	- podman network connect --ip 10.0.2.5 pihole_network matrix-rtc
 
 start-email:
 	- bash -c "set -a; . .env; set +a; envsubst < ./deployment/configs/email/dovecot_env.cf > ./deployment/data/email/configs/dovecot.cf"
@@ -639,7 +639,7 @@ start-email:
 		--cpus=${EMAIL_CPUS} \
 		--cgroup-parent=/podman-group.slice \
 		ghcr.io/docker-mailserver/docker-mailserver:15.1.0
-	- podman network connect pihole_network email
+	- podman network connect --ip 10.0.2.6 pihole_network email
 
 start-rustdesk:
 	- podman run \
@@ -757,4 +757,4 @@ start-open-webui:
 		--cpus=${OPEN_WEBUI_CPUS} \
 		--cgroup-parent=/podman-group.slice \
 		ghcr.io/open-webui/open-webui:v0.13.3-slim
-	- podman network connect pihole_network open-webui
+	- podman network connect --ip 10.0.2.7 pihole_network open-webui
