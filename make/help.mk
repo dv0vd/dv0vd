@@ -234,6 +234,7 @@ help:
 	$(call print-help,email-get-user-quota [username],get user quota)
 	$(call print-help,email-backup-to-storage-vps,backup emails to storage vps)
 	$(call print-help,email-restore-from-storage-vps,restore emails from storage vps)
+	$(call print-help,email-get-dkim,get DKIM key)
 	$(call print-help,restore,restore all data from storage vps)
 	$(call print-help,restore-clean,clean the restore directory)
 	$(call print-help,restore-clean-data,clean the data directories)

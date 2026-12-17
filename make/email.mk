@@ -39,3 +39,7 @@ email-backup-to-storage-vps:
 
 email-restore-from-storage-vps:
 	- rclone sync -v 'vps-storage-bg-email:/' '/root/dv0vd/deployment/restore/email'
+
+email-get-dkim:
+	- cat ./deployment/data/email/configs/opendkim/keys/${BASE_URL}/mail.txt
+
